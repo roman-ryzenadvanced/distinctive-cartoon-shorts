@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartoon short template</title>
+<!--
+  Single-file vector cartoon short.
+  1. Replace the tokens below with the style bible.
+  2. Replace the scenes; keep .scene / .is-on / the D array.
+  3. Every caption carries one <span lang=".."> per language:
+     ?lang=en (default) or ?lang=ru swaps them without a second file.
+  4. Play: open in a browser. Freeze a frame for export: ?t=12.5
+  Rules: animate transform and opacity only, never animate inside <use>.
+-->
+<style>
+:root{
+  /* ---- style bible tokens (from references/style-directions.md) ---- */
+  --ink:#1B2A6B; --coral:#F0603C; --paper:#F3E7D3; --accent:#B7D3A8;
+  --line:2px;
+  --cadence: 6;          /* steps/s passed to steps(): 6 = 12fps feel, 4 = 8fps, 3 = 6fps */
+  --nudge: 6px;          /* max travel for idle motion */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;display:grid;place-items:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.stage{
+  position:relative; width:min(100vw,56.25vh); aspect-ratio:9/16;
+  background:var(--paper); overflow:hidden; isolation:isolate;
+  container-type:size;
+}
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none}
+.scene.is-on{opacity:1}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.body{fill:var(--ink)}
+.eye{fill:var(--paper)}
+.accent{fill:var(--accent)}
+.hot{fill:var(--coral)}
+.edge{stroke:var(--ink);stroke-width:var(--line);fill:none;vector-effect:non-scaling-stroke}
+.caption{
+  position:absolute; left:8%; right:8%; bottom:8%; margin:0;
+  font-size:5cqw; line-height:1.15; letter-spacing:-0.01em; color:var(--ink);
+}
+
+/* ---- languages: one <span lang> per caption, one shown at a time ---- */
+.caption [lang]{display:none}
+.stage[data-lang="en"] .caption [lang="en"],
+.stage[data-lang="ru"] .caption [lang="ru"]{display:inline}
+/* Russian sets ~15-25% longer: drop a size step, allow hyphenation, keep it 2 lines max */
+.stage[data-lang="ru"] .caption{font-size:4.6cqw; line-height:1.18; hyphens:auto; -webkit-hyphens:auto}
+.stage[data-lang="ru"] .caption [lang="ru"]{display:inline; overflow-wrap:anywhere}
+
+/* ---- motion grammar: stepped, with a 1-frame overshoot on landings ---- */
+@keyframes drop{
+  0%{transform:translateY(-70svh) scale(1,1.15)}
+  82%{transform:translateY(0) scale(1.12,.86)}
+  91%{transform:translateY(-4%) scale(.95,1.06)}
+  100%{transform:translateY(0) scale(1,1)}
+}
+@keyframes slide-in{ from{transform:translateX(-100%)} to{transform:translateX(0)} }
+@keyframes slide-out{ from{transform:translateX(0)} to{transform:translateX(110%)} }
+@keyframes pop{ 0%{transform:scale(0) rotate(-12deg)} 70%{transform:scale(1.15) rotate(4deg)} 100%{transform:scale(1) rotate(0)} }
+@keyframes tremble{ 0%,100%{transform:translateX(0)} 50%{transform:translateX(var(--nudge))} }
+
+.is-on .char-drop{ animation: drop .9s steps(var(--cadence)) both; }
+.is-on .panel{ animation: slide-in .5s cubic-bezier(.2,.9,.1,1) both; }
+.is-on .panel-late{ animation: slide-in .5s .35s cubic-bezier(.2,.9,.1,1) both; }
+.is-on .prop{ animation: pop .45s .55s steps(var(--cadence)) both; }
+.is-on .char-tremble{ animation: tremble .5s 1.2s steps(2) 3; }
+.is-on .caption{ animation: slide-in .4s .6s linear both; }
+@media (prefers-reduced-motion: reduce){ /* keep a watchable static cut */
+  .scene.is-on{opacity:1}
+  *{animation-duration:.001s !important}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" data-lang="en">
+
+  <!-- scene 0: hook + establish -->
+  <section class="scene is-on">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+      <rect width="100" height="100" fill="var(--paper)"/>
+      <g class="char-drop">
+        <g transform="translate(0,4)">
+          <ellipse class="body" cx="50" cy="72" rx="12" ry="15"/>
+          <circle class="eye" cx="45.5" cy="67" r="1.7"/>
+          <circle class="eye" cx="54.5" cy="67" r="1.7"/>
+          <path class="hot" d="M39 57 h22 l-3 -7 h-16 z"/>
+          <rect class="edge" x="47" y="84" width="2.4" height="9"/>
+          <rect class="edge" x="50.6" y="84" width="2.4" height="9"/>
+        </g>
+      </g>
+    </svg>
+    <p class="caption"><span lang="en">No spoons left in the drawer.</span><span lang="ru">В ящике не осталось ложек.</span></p>
+  </section>
+
+  <!-- scene 1: escalation -->
+  <section class="scene">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+      <rect width="100" height="100" fill="var(--paper)"/>
+      <rect class="panel accent" x="0" y="30" width="100" height="40"/>
+      <g class="char-tremble">
+        <g transform="translate(0,4)">
+          <ellipse class="body" cx="50" cy="72" rx="12" ry="15"/>
+          <circle class="eye" cx="45.5" cy="67" r="1.7"/>
+          <circle class="eye" cx="54.5" cy="67" r="1.7"/>
+          <path class="hot" d="M39 57 h22 l-3 -7 h-16 z"/>
+        </g>
+      </g>
+      <g class="prop">
+        <rect class="body" x="62" y="40" width="4" height="22" rx="2"/>
+        <ellipse class="body" cx="64" cy="38" rx="6" ry="3.4"/>
+      </g>
+    </svg>
+    <p class="caption"><span lang="en">Fork. Second attempt.</span><span lang="ru">Вилка. Попытка номер два.</span></p>
+  </section>
+
+  <!-- scene 2: turn + resolution -->
+  <section class="scene">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet">
+      <rect width="100" height="100" fill="var(--paper)"/>
+      <g class="char-drop">
+        <g transform="translate(0,4)">
+          <ellipse class="body" cx="50" cy="72" rx="12" ry="15"/>
+          <circle class="eye" cx="45.5" cy="67" r="1.7"/>
+          <circle class="eye" cx="54.5" cy="67" r="1.7"/>
+          <path class="hot" d="M39 57 h22 l-3 -7 h-16 z"/>
+        </g>
+      </g>
+      <g class="prop"><circle class="accent" cx="50" cy="46" r="7"/></g>
+    </svg>
+    <p class="caption"><span lang="en">It works. Nobody is happy.</span><span lang="ru">Работает. Только никто не рад.</span></p>
+  </section>
+
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+
+// ---- language: ?lang=ru switches every caption; unknown tags fall back to English.
+const SUPPORTED = ['en', 'ru'];
+const wanted = (params.get('lang') || document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
+const lang = SUPPORTED.includes(wanted) ? wanted : 'en';
+document.documentElement.lang = lang;
+document.getElementById('stage').dataset.lang = lang;
+
+// ---- timeline: seconds per scene. Keep this array the single source of truth.
+const D = [1.5, 3.5, 3];
+const total = D.reduce((a, b) => a + b, 0);
+const stage = document.getElementById('stage');
+const scenes = [...stage.querySelectorAll('.scene')];
+
+const freeze = parseFloat(params.get('t'));
+let current = -1;
+
+// Returns seconds elapsed inside the active scene.
+function at(time) {
+  const t = ((time % total) + total) % total;
+  let acc = 0, i = 0;
+  for (; i < D.length; i++) { if (t < acc + D[i]) break; acc += D[i]; }
+  if (i !== current) {
+    scenes.forEach((s, j) => s.classList.toggle('is-on', j === i));
+    current = i;
+  }
+  stage.dataset.scene = i + '/' + (scenes.length - 1);
+  stage.dataset.t = t.toFixed(2);
+  return t - acc;
+}
+
+if (Number.isFinite(freeze)) {
+  // Frame export: ?t=12.5. Pause every running animation and seek it to the
+  // offset inside the scene, so stepping ?t= by 1/24 s yields distinct frames.
+  const local = at(freeze);
+  requestAnimationFrame(() => {
+    stage.getAnimations({ subtree: true }).forEach(a => {
+      a.pause();
+      a.currentTime = Math.max(0, local * 1000);
+    });
+  });
+} else {
+  const t0 = performance.now();
+  const loop = (now) => { at((now - t0) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
